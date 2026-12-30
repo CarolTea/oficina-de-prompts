@@ -9,22 +9,27 @@ const preview = byId("highlight");
 const compact = byId("compact");
 const shorten = byId("shorten");
 let lastGeneration = null;
+let historyProject = null;
 const number = new Intl.NumberFormat("pt-BR");
 const selected = name => document.querySelector(`input[name="${name}"]:checked`).value;
 const openaiSource = ["OpenAI", "https://developers.openai.com/api/docs/guides/reasoning-best-practices"];
 const claudeSource = ["Anthropic", "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"];
 
 function readInput() {
-  return { mode: selected("mode"), ...Object.fromEntries(allFields.map(id => [id, byId(id).value])), project: selectedProjectFields() };
+  return { mode: selected("mode"), ...Object.fromEntries(allFields.map(id => [id, byId(id).value])), project: historyProject?.fields ?? selectedProjectFields() };
+}
+
+function editorDraft() {
+  return {
+    ...Object.fromEntries(allFields.map(id => [id, byId(id).value])),
+    mode: selected("mode"), profile: selected("profile"), compact: compact.checked, shorten: shorten.checked,
+    result: output.value, lastGeneration, historyProject,
+  };
 }
 
 function save() {
   try {
-    localStorage.setItem(draftKey, JSON.stringify({
-      ...Object.fromEntries(allFields.map(id => [id, byId(id).value])),
-      mode: selected("mode"), profile: selected("profile"), compact: compact.checked, shorten: shorten.checked,
-      result: output.value, lastGeneration,
-    }));
+    localStorage.setItem(draftKey, JSON.stringify(editorDraft()));
   } catch {
     // The editor also works with browser storage disabled.
   }
@@ -36,22 +41,35 @@ function selectRadio(name, value) {
   }
 }
 
+function applyEditorDraft(draft, keepOtherTasks = false) {
+  selectRadio("mode", draft.mode);
+  for (const id of allFields) {
+    if (!keepOtherTasks || Object.hasOwn(draft, id)) byId(id).value = typeof draft[id] === "string" ? draft[id] : "";
+  }
+  const guided = taskTemplate(draft.mode).fields.length > 0;
+  byId("details").open = fields.slice(1).some(id => byId(id).value && (id !== "acceptance" || !guided));
+  selectRadio("profile", draft.profile);
+  compact.checked = draft.compact === true;
+  shorten.checked = draft.shorten !== false;
+  lastGeneration = draft.lastGeneration ?? null;
+  historyProject = draft.historyProject ?? null;
+  output.value = typeof draft.result === "string" ? draft.result : "";
+  output.scrollTop = output.scrollLeft = 0;
+}
+
 function restore() {
   try {
     const draft = JSON.parse(localStorage.getItem(draftKey));
-    if (!draft) return;
-    selectRadio("mode", draft.mode);
-    for (const id of allFields) byId(id).value = typeof draft[id] === "string" ? draft[id] : "";
-    const guided = taskTemplate(draft.mode).fields.length > 0;
-    byId("details").open = fields.slice(1).some(id => byId(id).value && (id !== "acceptance" || !guided));
-    selectRadio("profile", draft.profile);
-    compact.checked = draft.compact === true;
-    shorten.checked = draft.shorten !== false;
-    lastGeneration = draft.lastGeneration ?? null;
-    output.value = typeof draft.result === "string" ? draft.result : "";
+    if (draft) applyEditorDraft(draft);
   } catch {
     // A missing or unreadable draft does not prevent a new one.
   }
+}
+
+function updateProjectSource() {
+  byId("live-project").hidden = Boolean(historyProject);
+  byId("history-project").hidden = !historyProject;
+  byId("history-project-name").textContent = historyProject?.name ?? "";
 }
 
 function updateTaskForm() {
@@ -171,6 +189,16 @@ function generate() {
   } else {
     message(shorten.checked ? "JSON gerado. Nenhum trecho candidato a corte foi encontrado." : "JSON gerado. Você pode editar antes de copiar.");
   }
+  const generation = lastGeneration;
+  const draft = editorDraft();
+  const usedFields = new Set(taskTemplate(input.mode).fields.map(({ id }) => id));
+  for (const { id } of taskFields) {
+    if (!usedFields.has(id)) delete draft[id];
+  }
+  delete draft.historyProject;
+  savePromptHistory(draft, historyProject ?? selectedProjectSnapshot()).catch(() => {
+    if (lastGeneration === generation) message("JSON gerado. O navegador não conseguiu salvá-lo no histórico.");
+  });
 }
 
 const examples = {
@@ -232,6 +260,8 @@ byId("clear").addEventListener("click", () => {
   for (const id of allFields) byId(id).value = "";
   output.value = "";
   lastGeneration = null;
+  historyProject = null;
+  updateProjectSource();
   byId("details").open = false;
   updateOutput();
   save();
@@ -241,7 +271,38 @@ byId("clear").addEventListener("click", () => {
 
 byId("generate").addEventListener("click", generate);
 document.addEventListener("project-profile-updated", () => {
-  if (output.value) message("Gere o JSON novamente para aplicar o perfil selecionado.");
+  if (output.value && !historyProject) message("Gere o JSON novamente para aplicar o perfil selecionado.");
+});
+byId("use-current-project").addEventListener("click", () => {
+  historyProject = null;
+  updateProjectSource();
+  save();
+  if (output.value) message("Gere o JSON novamente para aplicar o perfil atual.");
+  byId("project-profile").focus();
+});
+
+function hasDraftChanges() {
+  const baseline = lastGeneration?.full;
+  if (!baseline) return Boolean(output.value.trim()) || allFields.some(id => byId(id).value.trim());
+  if (!validObject() || JSON.stringify(convertPrompt(readInput())) !== JSON.stringify(baseline)) return true;
+  const generated = lastGeneration.cuts?.length ? shortenPrompt(baseline).revised : baseline;
+  return formatJson(output.value, true) !== JSON.stringify(generated);
+}
+
+document.addEventListener("prompt-history-reopen", event => {
+  if (hasDraftChanges() && !window.confirm("Reabrir o prompt vai substituir as alterações do rascunho atual. Continuar?")) {
+    event.preventDefault();
+    return;
+  }
+  const { draft, project } = event.detail;
+  applyEditorDraft({ ...draft, historyProject: project }, true);
+  updateTaskForm();
+  updateProjectSource();
+  updateGuide();
+  updateOutput();
+  save();
+  message("Prompt reaberto. Gerar JSON salva uma nova entrada no histórico.");
+  requestAnimationFrame(() => byId("prompt").focus());
 });
 shorten.addEventListener("change", () => {
   save();
@@ -333,5 +394,6 @@ byId("download").addEventListener("click", () => {
 
 restore();
 updateTaskForm();
+updateProjectSource();
 updateGuide();
 updateOutput();

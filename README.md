@@ -23,6 +23,8 @@ Para reutilizar informações do time, abra **Novo perfil**, salve a stack, as c
 
 Use **Exportar JSON** para baixar o perfil selecionado ou todos os perfis e compartilhar o arquivo `oficina-perfis.json`. Quem receber pode abri-lo em **Importar JSON**. O arquivo leva os campos salvos e a seleção de cada perfil. Perfis idênticos são ignorados, e conflitos de nome são resolvidos com um sufixo sem sobrescrever os perfis existentes.
 
+Em **Histórico**, filtre as gerações por perfil de projeto e tipo de tarefa. **Reabrir** restaura o pedido, o JSON e os campos do perfil usados naquela geração. **Gerar JSON** cria uma nova entrada. Para trocar os dados arquivados pelos do seletor de perfis, use **Usar perfil atual**. O histórico é local e cada entrada pode ser excluída pelo menu.
+
 A contagem OpenAI usa `o200k_base` no navegador. A contagem Claude usa uma heurística por palavras e símbolos. Ambas medem o texto exibido, sem o contexto adicional de uma conversa ou integração.
 
 ## Estrutura
@@ -33,6 +35,7 @@ A contagem OpenAI usa `o200k_base` no navegador. A contagem Claude usa uma heur�
 - `dist/review.js` verifica os campos e compara trechos sensíveis com o JSON sem cortes.
 - `dist/project-profiles.js` gerencia os perfis e o armazenamento local.
 - `dist/project-profile-file.js` valida e combina os perfis dos arquivos JSON.
+- `dist/prompt-history.js` guarda as gerações no IndexedDB e oferece filtros e reabertura.
 - `dist/comparison.js` e `dist/token-worker.js` calculam e exibem a comparação.
 
 ## Licença

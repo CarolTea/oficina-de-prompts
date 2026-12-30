@@ -19,6 +19,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visibl
 .mark { color: white; background: var(--accent); width: 36px; height: 36px; }
 .top-link { color: var(--muted); font-size: .9rem; text-decoration: none; font-weight: 600; }
 .top-link:hover { color: var(--accent); }
+.top-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 3px 12px; }
 .intro { padding-block: 57px 31px; }
 h1 { margin: 0; font-size: clamp(2.6rem, 6vw, 4.35rem); letter-spacing: -.066em; line-height: 1.03; font-weight: 780; }
 h1 em { font-style: normal; color: var(--accent); }
@@ -32,6 +33,10 @@ legend { padding: 0; margin-bottom: 8px; font-size: .875rem; font-weight: 680; }
 .segments label:has(input:checked) { background: white; color: var(--accent); box-shadow: 0 1px 4px #35214e16; }
 .segments label:has(input:focus-visible) { outline: 2px solid var(--accent); }
 .project-bar { display: flex; align-items: end; flex-wrap: wrap; gap: 10px 18px; padding: 13px 16px; margin-bottom: 18px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); }
+.project-bar[hidden] { display: none; }
+#history-project { align-items: center; justify-content: space-between; }
+#history-project p { margin: 0; font-size: .875rem; overflow-wrap: anywhere; }
+#history-project strong { margin-left: 5px; }
 .project-picker { flex: 1 1 170px; min-width: 0; max-width: 280px; }
 .project-picker label, .project-form-fields label { display: block; margin-bottom: 6px; font-size: .875rem; font-weight: 680; }
 .project-picker select, #project-name { width: 100%; border: 1px solid var(--line); border-radius: 9px; background: var(--field); color: var(--ink); padding: 8px 10px; }
@@ -61,7 +66,7 @@ summary { cursor: pointer; color: var(--accent); font-weight: 650; font-size: .8
 .extra { display: grid; padding-top: 13px; }
 .extra textarea { margin-bottom: 12px; }
 [data-task-fields][hidden] { display: none; }
-#copy-review, #project-dialog, #project-export-dialog {
+#copy-review, #project-dialog, #project-export-dialog, #history-dialog {
   width: min(480px, calc(100% - 32px));
   padding: 22px;
   color: var(--ink);
@@ -70,7 +75,19 @@ summary { cursor: pointer; color: var(--accent); font-weight: 650; font-size: .8
   border-radius: var(--radius);
   box-shadow: 0 14px 48px #211a3040;
 }
-#copy-review::backdrop, #project-dialog::backdrop, #project-export-dialog::backdrop { background: #211a3066; }
+#copy-review::backdrop, #project-dialog::backdrop, #project-export-dialog::backdrop, #history-dialog::backdrop { background: #211a3066; }
+#history-dialog { width: min(680px, calc(100% - 32px)); }
+.history-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+#history-description, #history-status { color: var(--muted); font-size: .875rem; line-height: 1.5; margin: 6px 0 10px; }
+.history-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-block: 10px; }
+.history-filters label { font-size: .875rem; font-weight: 650; }
+.history-filters select { display: block; width: 100%; margin-top: 5px; padding: 7px 8px; color: var(--ink); background: var(--field); border: 1px solid var(--line); border-radius: 8px; }
+#history-list { margin: 0; padding: 0; list-style: none; max-height: 52vh; overflow-y: auto; }
+#history-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; padding: 10px 0; border-top: 1px solid var(--line); }
+#history-list li > div:first-child { flex: 1 1 230px; min-width: 0; overflow-wrap: anywhere; }
+#history-list strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+#history-list p { margin: 4px 0 0; color: var(--muted); font-size: .8rem; }
+.history-item-actions { display: flex; gap: 4px; }
 #copy-review-description, #project-dialog-note, #project-export-note { color: var(--muted); line-height: 1.5; margin: 9px 0 12px; }
 .export-scope .switch { padding: 5px 0; overflow-wrap: anywhere; }
 .export-scope .switch[hidden] { display: none; }

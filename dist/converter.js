@@ -11,10 +11,11 @@ const sectionNames = {
 };
 
 const taskTemplates = {
-  criar: { task: "criar_app", fields: [] },
-  editar: { task: "editar_app", fields: [] },
+  criar: { task: "criar_app", name: "Criar app", fields: [] },
+  editar: { task: "editar_app", name: "Editar app", fields: [] },
   corrigir: {
     task: "corrigir_bug",
+    name: "Corrigir bug",
     label: "Qual bug a IA deve corrigir?",
     placeholder: "Ex.: Corrija o erro que acontece ao limpar a busca por produtos.",
     fields: [
@@ -29,6 +30,7 @@ const taskTemplates = {
   },
   funcionalidade: {
     task: "criar_funcionalidade",
+    name: "Criar funcionalidade",
     label: "Qual funcionalidade a IA deve criar?",
     placeholder: "Ex.: Permita favoritar produtos para encontrá-los depois.",
     fields: [
@@ -46,6 +48,7 @@ const taskTemplates = {
   },
   refatorar: {
     task: "refatorar",
+    name: "Refatorar",
     label: "O que a IA deve refatorar?",
     placeholder: "Ex.: Extraia a lógica de ordenação da lista para uma função reutilizável.",
     fields: [

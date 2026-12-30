@@ -50,6 +50,11 @@ function selectedProjectFields() {
     .map(key => [key, profile.values[key]]));
 }
 
+function selectedProjectSnapshot() {
+  const profile = projectState.profiles.find(item => item.id === projectState.selectedId);
+  return { id: profile?.id ?? "", name: profile?.name ?? "Sem perfil", fields: selectedProjectFields() };
+}
+
 function renderProjectProfiles() {
   const active = projectState.profiles.find(profile => profile.id === projectState.selectedId);
   projectPicker.replaceChildren(

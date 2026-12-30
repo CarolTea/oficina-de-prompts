@@ -10,6 +10,7 @@
   <script defer src="project-profile-file.js"></script>
   <script defer src="project-profiles.js"></script>
   <script defer src="review.js"></script>
+  <script defer src="prompt-history.js"></script>
   <script defer src="app.js"></script>
   <script defer src="comparison.js"></script>
 </head>
@@ -17,7 +18,10 @@
   <header class="top">
     <div class="shell top-inner">
       <a class="brand" href="./"><span class="mark" aria-hidden="true">{ }</span> Oficina de Prompts</a>
-      <a class="top-link" href="#praticas">Boas práticas</a>
+      <nav class="top-actions" aria-label="Oficina de Prompts">
+        <button type="button" id="open-history" class="plain top-link">Histórico</button>
+        <a class="top-link" href="#praticas">Boas práticas</a>
+      </nav>
     </div>
   </header>
   <main class="shell">
@@ -45,7 +49,7 @@
         </div>
       </fieldset>
     </div>
-    <section class="project-bar" aria-labelledby="project-profile-title">
+    <section class="project-bar" id="live-project" aria-labelledby="project-profile-title">
       <div class="project-picker">
         <label for="project-profile" id="project-profile-title">Perfil de projeto</label>
         <select id="project-profile"><option value="">Sem perfil</option></select>
@@ -66,6 +70,10 @@
         <button type="button" id="new-project" class="secondary">Novo perfil</button>
       </div>
       <p id="project-status" role="status"></p>
+    </section>
+    <section class="project-bar" id="history-project" aria-label="Perfil do histórico" hidden>
+      <p>Perfil do histórico <strong id="history-project-name"></strong></p>
+      <button type="button" id="use-current-project" class="secondary">Usar perfil atual</button>
     </section>
     <div class="workspace">
       <section class="panel source" aria-labelledby="input-title">
@@ -173,8 +181,27 @@
         <article><h3>Compare o tamanho</h3><p>Enxugar texto corta expressões redundantes. Compactar remove a formatação do JSON. Confira os tokens do texto que você vai copiar.</p></article>
       </div>
     </section>
-    <footer>Conversão no navegador, sem envio de prompts a modelos. O rascunho fica salvo neste navegador.</footer>
+    <footer>Conversão no navegador, sem envio de prompts a modelos. O rascunho e o histórico ficam neste navegador.</footer>
   </main>
+  <dialog id="history-dialog" aria-labelledby="history-title" aria-describedby="history-description">
+    <div class="history-header">
+      <div>
+        <h2 id="history-title">Histórico de prompts</h2>
+        <p id="history-description">Reabra um prompt salvo neste navegador para continuar a edição.</p>
+      </div>
+      <form method="dialog"><button type="submit" class="secondary">Fechar</button></form>
+    </div>
+    <div class="history-filters">
+      <label for="history-profile-filter">Perfil de projeto
+        <select id="history-profile-filter"><option value="all">Todos os perfis</option></select>
+      </label>
+      <label for="history-task-filter">Tipo de tarefa
+        <select id="history-task-filter"><option value="">Todos os tipos</option></select>
+      </label>
+    </div>
+    <p id="history-status" role="status"></p>
+    <ul id="history-list"></ul>
+  </dialog>
   <dialog id="project-dialog" aria-labelledby="project-dialog-title" aria-describedby="project-dialog-note">
     <form id="project-form">
       <h2 id="project-dialog-title">Novo perfil de projeto</h2>
