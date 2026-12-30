@@ -22,6 +22,11 @@ const bugFields = {
   actual: "comportamento_atual",
   expected: "comportamento_esperado",
 };
+const projectFieldLabels = {
+  stack: "Stack",
+  convencoes: "Convenções",
+  comandos_de_teste: "Comandos de teste",
+};
 
 function parseSections(prompt, names = sectionNames) {
   const sections = { objetivo: [] };
@@ -80,6 +85,7 @@ function convertPrompt(input) {
   for (const [key, value] of Object.entries(optional)) {
     if (value) result[key] = value;
   }
+  if (input.project && Object.keys(input.project).length) result.projeto = input.project;
   return result;
 }
 
@@ -159,6 +165,9 @@ function originalText(input) {
   for (const [id, field] of extras) {
     const value = input[id]?.trim();
     if (value) sections.push(`${fieldLabels[field]}: ${value}`);
+  }
+  for (const [key, label] of Object.entries(projectFieldLabels)) {
+    if (input.project?.[key]) sections.push(`${label}: ${input.project[key]}`);
   }
   return sections.join("\n\n");
 }

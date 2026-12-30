@@ -19,6 +19,8 @@ Abra [http://127.0.0.1:8000](http://127.0.0.1:8000). A pasta `dist/` pode ser se
 3. Compare as estimativas do pedido original, do JSON sem cortes e do JSON atual. O percentual usa o JSON sem cortes como base. Você pode editar, copiar, baixar ou compactar o JSON.
 4. Antes de copiar, confira os avisos sobre campos ausentes e mudanças em caminhos, números, limites ou negações. A revisão usa regras locais e permite copiar depois de conferir os avisos.
 
+Para reutilizar informações do time, abra **Novo perfil**, salve a stack, as convenções e os comandos de teste, e marque os campos que quer incluir antes de gerar o JSON. Cada perfil guarda sua própria seleção neste navegador. Os comandos entram como texto no bloco `projeto` e são preservados no modo enxuto.
+
 A contagem OpenAI usa `o200k_base` no navegador. A contagem Claude usa uma heurística por palavras e símbolos. Ambas medem o texto exibido, sem o contexto adicional de uma conversa ou integração.
 
 ## Estrutura
@@ -27,6 +29,7 @@ A contagem OpenAI usa `o200k_base` no navegador. A contagem Claude usa uma heur�
 - `dist/converter.js` contém as regras de conversão e os cortes.
 - `dist/app.js` gerencia o editor, o rascunho e a exportação.
 - `dist/review.js` verifica os campos e compara trechos sensíveis com o JSON sem cortes.
+- `dist/project-profiles.js` gerencia os perfis e o armazenamento local.
 - `dist/comparison.js` e `dist/token-worker.js` calculam e exibem a comparação.
 
 ## Licença

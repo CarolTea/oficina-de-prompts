@@ -15,13 +15,14 @@ const openaiSource = ["OpenAI", "https://developers.openai.com/api/docs/guides/r
 const claudeSource = ["Anthropic", "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"];
 
 function readInput() {
-  return { mode: selected("mode"), ...Object.fromEntries(allFields.map(id => [id, byId(id).value])) };
+  return { mode: selected("mode"), ...Object.fromEntries(allFields.map(id => [id, byId(id).value])), project: selectedProjectFields() };
 }
 
 function save() {
   try {
     localStorage.setItem(draftKey, JSON.stringify({
-      ...readInput(), profile: selected("profile"), compact: compact.checked, shorten: shorten.checked,
+      ...Object.fromEntries(allFields.map(id => [id, byId(id).value])),
+      mode: selected("mode"), profile: selected("profile"), compact: compact.checked, shorten: shorten.checked,
       result: output.value, lastGeneration,
     }));
   } catch {
@@ -218,6 +219,9 @@ byId("clear").addEventListener("click", () => {
 });
 
 byId("generate").addEventListener("click", generate);
+document.addEventListener("project-profile-updated", () => {
+  if (output.value) message("Gere o JSON novamente para aplicar o perfil selecionado.");
+});
 shorten.addEventListener("change", () => {
   save();
   if (output.value) message("Gere o JSON novamente para aplicar essa opção.");

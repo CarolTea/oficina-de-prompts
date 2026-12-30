@@ -75,5 +75,11 @@ function reviewPrompt(value, baseline, options = {}) {
       issues.push(`${check.label} em “${field}”: ${examples}${more}.`);
     }
   }
+  for (const [key, field] of Object.entries(projectFieldLabels)) {
+    const original = baseline?.projeto?.[key];
+    if (typeof original === "string" && original !== value.projeto?.[key]) {
+      issues.push(`“${field}” do perfil de projeto mudou ou está ausente no JSON atual.`);
+    }
+  }
   return issues;
 }

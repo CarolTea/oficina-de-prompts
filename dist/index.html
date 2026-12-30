@@ -7,6 +7,7 @@
   <title>Oficina de Prompts</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="converter.js"></script>
+  <script defer src="project-profiles.js"></script>
   <script defer src="review.js"></script>
   <script defer src="app.js"></script>
   <script defer src="comparison.js"></script>
@@ -41,6 +42,25 @@
         </div>
       </fieldset>
     </div>
+    <section class="project-bar" aria-labelledby="project-profile-title">
+      <div class="project-picker">
+        <label for="project-profile" id="project-profile-title">Perfil de projeto</label>
+        <select id="project-profile"><option value="">Sem perfil</option></select>
+      </div>
+      <fieldset class="project-fields" id="project-includes" hidden>
+        <legend>Incluir no JSON</legend>
+        <div class="project-options">
+          <label class="switch"><input type="checkbox" value="stack"> Stack</label>
+          <label class="switch"><input type="checkbox" value="convencoes"> Convenções</label>
+          <label class="switch"><input type="checkbox" value="comandos_de_teste"> Comandos de teste</label>
+        </div>
+      </fieldset>
+      <div class="project-actions">
+        <button type="button" id="edit-project" class="plain" hidden>Editar perfil</button>
+        <button type="button" id="new-project" class="secondary">Novo perfil</button>
+      </div>
+      <p id="project-status" role="status"></p>
+    </section>
     <div class="workspace">
       <section class="panel source" aria-labelledby="input-title">
         <div class="panel-head">
@@ -133,6 +153,28 @@
     </section>
     <footer>Conversão no navegador, sem envio de prompts a modelos. O rascunho fica salvo neste navegador.</footer>
   </main>
+  <dialog id="project-dialog" aria-labelledby="project-dialog-title" aria-describedby="project-dialog-note">
+    <form id="project-form">
+      <h2 id="project-dialog-title">Novo perfil de projeto</h2>
+      <p id="project-dialog-note">Os perfis ficam salvos neste navegador.</p>
+      <div class="extra project-form-fields">
+        <label for="project-name">Nome do perfil</label>
+        <input id="project-name" type="text" required maxlength="80" placeholder="Ex.: Loja web" autofocus>
+        <label for="project-stack">Stack</label>
+        <textarea id="project-stack" rows="2" placeholder="Ex.: React, TypeScript e PostgreSQL"></textarea>
+        <label for="project-conventions">Convenções</label>
+        <textarea id="project-conventions" rows="2" placeholder="Ex.: Reutilize os componentes de src/ui"></textarea>
+        <label for="project-tests">Comandos de teste</label>
+        <textarea id="project-tests" rows="2" spellcheck="false" placeholder="Ex.: npm test"></textarea>
+      </div>
+      <p id="project-form-error" role="alert"></p>
+      <div class="review-actions">
+        <button type="button" id="delete-project" class="plain" hidden>Excluir perfil</button>
+        <button type="button" id="cancel-project" class="secondary">Cancelar</button>
+        <button type="submit" class="primary">Salvar perfil</button>
+      </div>
+    </form>
+  </dialog>
   <dialog id="copy-review" aria-labelledby="copy-review-title" aria-describedby="copy-review-description">
     <h2 id="copy-review-title">Revisar antes de copiar</h2>
     <p id="copy-review-description">Confira estes pontos no JSON. Você pode editar o texto ou copiar depois de revisar os avisos.</p>
