@@ -61,7 +61,7 @@ summary { cursor: pointer; color: var(--accent); font-weight: 650; font-size: .8
 .extra { display: grid; padding-top: 13px; }
 .extra textarea { margin-bottom: 12px; }
 #bug-fields[hidden] { display: none; }
-#copy-review, #project-dialog {
+#copy-review, #project-dialog, #project-export-dialog {
   width: min(480px, calc(100% - 32px));
   padding: 22px;
   color: var(--ink);
@@ -70,8 +70,11 @@ summary { cursor: pointer; color: var(--accent); font-weight: 650; font-size: .8
   border-radius: var(--radius);
   box-shadow: 0 14px 48px #211a3040;
 }
-#copy-review::backdrop, #project-dialog::backdrop { background: #211a3066; }
-#copy-review-description, #project-dialog-note { color: var(--muted); line-height: 1.5; margin: 9px 0 12px; }
+#copy-review::backdrop, #project-dialog::backdrop, #project-export-dialog::backdrop { background: #211a3066; }
+#copy-review-description, #project-dialog-note, #project-export-note { color: var(--muted); line-height: 1.5; margin: 9px 0 12px; }
+.export-scope .switch { padding: 5px 0; overflow-wrap: anywhere; }
+.export-scope .switch[hidden] { display: none; }
+.export-scope .switch input { flex-shrink: 0; }
 #project-name { margin-bottom: 12px; }
 #project-dialog .project-form-fields { padding-top: 0; }
 #copy-review-issues { max-height: min(260px, 40vh); overflow: auto; margin: 0; padding-left: 22px; }

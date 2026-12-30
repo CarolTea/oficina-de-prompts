@@ -21,6 +21,8 @@ Abra [http://127.0.0.1:8000](http://127.0.0.1:8000). A pasta `dist/` pode ser se
 
 Para reutilizar informações do time, abra **Novo perfil**, salve a stack, as convenções e os comandos de teste, e marque os campos que quer incluir antes de gerar o JSON. Cada perfil guarda sua própria seleção neste navegador. Os comandos entram como texto no bloco `projeto` e são preservados no modo enxuto.
 
+Use **Exportar JSON** para baixar o perfil selecionado ou todos os perfis e compartilhar o arquivo `oficina-perfis.json`. Quem receber pode abri-lo em **Importar JSON**. O arquivo leva os campos salvos e a seleção de cada perfil. Perfis idênticos são ignorados, e conflitos de nome são resolvidos com um sufixo sem sobrescrever os perfis existentes.
+
 A contagem OpenAI usa `o200k_base` no navegador. A contagem Claude usa uma heurística por palavras e símbolos. Ambas medem o texto exibido, sem o contexto adicional de uma conversa ou integração.
 
 ## Estrutura
@@ -30,6 +32,7 @@ A contagem OpenAI usa `o200k_base` no navegador. A contagem Claude usa uma heur�
 - `dist/app.js` gerencia o editor, o rascunho e a exportação.
 - `dist/review.js` verifica os campos e compara trechos sensíveis com o JSON sem cortes.
 - `dist/project-profiles.js` gerencia os perfis e o armazenamento local.
+- `dist/project-profile-file.js` valida e combina os perfis dos arquivos JSON.
 - `dist/comparison.js` e `dist/token-worker.js` calculam e exibem a comparação.
 
 ## Licença

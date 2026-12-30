@@ -7,6 +7,7 @@
   <title>Oficina de Prompts</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="converter.js"></script>
+  <script defer src="project-profile-file.js"></script>
   <script defer src="project-profiles.js"></script>
   <script defer src="review.js"></script>
   <script defer src="app.js"></script>
@@ -56,6 +57,9 @@
         </div>
       </fieldset>
       <div class="project-actions">
+        <input type="file" id="project-import-file" accept=".json,application/json" hidden>
+        <button type="button" id="import-projects" class="plain">Importar JSON</button>
+        <button type="button" id="export-projects" class="plain" disabled>Exportar JSON</button>
         <button type="button" id="edit-project" class="plain" hidden>Editar perfil</button>
         <button type="button" id="new-project" class="secondary">Novo perfil</button>
       </div>
@@ -172,6 +176,21 @@
         <button type="button" id="delete-project" class="plain" hidden>Excluir perfil</button>
         <button type="button" id="cancel-project" class="secondary">Cancelar</button>
         <button type="submit" class="primary">Salvar perfil</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="project-export-dialog" aria-labelledby="project-export-title" aria-describedby="project-export-note">
+    <form id="project-export-form">
+      <h2 id="project-export-title">Exportar perfis</h2>
+      <p id="project-export-note">O arquivo inclui os dados salvos e os campos marcados de cada perfil escolhido.</p>
+      <fieldset class="export-scope">
+        <legend>Perfis para exportar</legend>
+        <label class="switch" id="export-selected-option"><input type="radio" name="export-scope" value="selected"> <span id="export-selected-name"></span></label>
+        <label class="switch"><input type="radio" name="export-scope" value="all"> Todos os perfis</label>
+      </fieldset>
+      <div class="review-actions">
+        <button type="button" id="cancel-project-export" class="secondary">Cancelar</button>
+        <button type="submit" class="primary">Baixar arquivo JSON</button>
       </div>
     </form>
   </dialog>
