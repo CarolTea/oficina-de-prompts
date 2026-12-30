@@ -40,14 +40,11 @@ function reviewPrompt(value, baseline, options = {}) {
     objetivo: "Descreva o objetivo da tarefa.",
     criterios_de_aceite: "Inclua critérios de aceite para conferir se a tarefa ficou pronta.",
   };
-  const isBug = value.tarefa === "corrigir_bug" || baseline?.tarefa === "corrigir_bug"
-    || (!baseline && options.mode === "corrigir");
-  if (isBug) {
-    Object.assign(required, {
-      passos_para_reproduzir: "Inclua os passos para reproduzir o bug.",
-      comportamento_atual: "Descreva o comportamento atual.",
-      comportamento_esperado: "Descreva o comportamento esperado.",
-    });
+  const tasks = new Set([value.tarefa, baseline?.tarefa]);
+  if (!baseline) tasks.add(taskTemplate(options.mode).task);
+  for (const template of Object.values(taskTemplates)) {
+    if (!tasks.has(template.task)) continue;
+    for (const { key, warning } of template.fields) required[key] = warning;
   }
 
   if (options.stale) issues.push("O pedido mudou depois da última geração. Gere o JSON novamente se quiser incluir as mudanças.");
@@ -62,7 +59,7 @@ function reviewPrompt(value, baseline, options = {}) {
     const original = baseline?.[key];
     if (typeof original !== "string" || !original.trim()) continue;
     if (!hasText(key)) {
-      issues.push(`O campo “${field}” do pedido original está vazio ou ausente no JSON atual.`);
+      if (!Object.hasOwn(required, key)) issues.push(`O campo “${field}” do pedido original está vazio ou ausente no JSON atual.`);
       continue;
     }
     if (original === value[key]) continue;
@@ -74,6 +71,12 @@ function reviewPrompt(value, baseline, options = {}) {
       const more = missing.length > 4 ? ` e mais ${missing.length - 4}` : "";
       issues.push(`${check.label} em “${field}”: ${examples}${more}.`);
     }
+  }
+  for (const { key, label, reviewChange } of taskFields) {
+    const original = baseline?.[key];
+    if (!reviewChange || typeof original !== "string" || !hasText(key)) continue;
+    const current = value[key].trim();
+    if (current !== original.trim() && current !== shortenText(original, label, []).trim()) issues.push(reviewChange);
   }
   for (const [key, field] of Object.entries(projectFieldLabels)) {
     const original = baseline?.projeto?.[key];

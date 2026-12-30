@@ -10,25 +10,78 @@ const sectionNames = {
   entrega: "entrega",
 };
 
-const bugSectionNames = {
-  "passos para reproduzir": "passos_para_reproduzir",
-  "passos de reproducao": "passos_para_reproduzir",
-  reproducao: "passos_para_reproduzir",
-  "comportamento atual": "comportamento_atual",
-  "comportamento esperado": "comportamento_esperado",
+const taskTemplates = {
+  criar: { task: "criar_app", fields: [] },
+  editar: { task: "editar_app", fields: [] },
+  corrigir: {
+    task: "corrigir_bug",
+    label: "Qual bug a IA deve corrigir?",
+    placeholder: "Ex.: Corrija o erro que acontece ao limpar a busca por produtos.",
+    fields: [
+      {
+        id: "reproduction", key: "passos_para_reproduzir", label: "Passos para reproduzir",
+        aliases: ["Passos de reprodução", "Reprodução"],
+        warning: "Inclua os passos para reproduzir o bug.",
+      },
+      { id: "actual", key: "comportamento_atual", label: "Comportamento atual", warning: "Descreva o comportamento atual." },
+      { id: "expected", key: "comportamento_esperado", label: "Comportamento esperado", warning: "Descreva o comportamento esperado." },
+    ],
+  },
+  funcionalidade: {
+    task: "criar_funcionalidade",
+    label: "Qual funcionalidade a IA deve criar?",
+    placeholder: "Ex.: Permita favoritar produtos para encontrá-los depois.",
+    fields: [
+      {
+        id: "audience", key: "publico_e_necessidade", label: "Público e necessidade",
+        warning: "Indique quem vai usar a funcionalidade e qual necessidade ela resolve.",
+      },
+      { id: "flow", key: "fluxo_esperado", label: "Fluxo esperado", warning: "Descreva o fluxo esperado da funcionalidade." },
+      {
+        id: "feature-scope", key: "escopo_da_funcionalidade", label: "Escopo da funcionalidade",
+        warning: "Defina o escopo da funcionalidade e o que fica fora dele.",
+        reviewChange: "O escopo da funcionalidade mudou. Confira o que deve entrar ou ficar de fora.",
+      },
+    ],
+  },
+  refatorar: {
+    task: "refatorar",
+    label: "O que a IA deve refatorar?",
+    placeholder: "Ex.: Extraia a lógica de ordenação da lista para uma função reutilizável.",
+    fields: [
+      {
+        id: "refactor-scope", key: "escopo_da_refatoracao", label: "Escopo da refatoração",
+        warning: "Indique os módulos ou arquivos que podem ser refatorados.",
+      },
+      {
+        id: "behavior", key: "comportamento_a_preservar", label: "Comportamento a preservar",
+        warning: "Descreva o comportamento que a refatoração precisa preservar.",
+        reviewChange: "O comportamento a preservar mudou. Confira as garantias que devem continuar valendo.",
+      },
+      {
+        id: "regression", key: "verificacao_de_regressao", label: "Verificação de regressão",
+        warning: "Informe quais testes ou cenários usar para verificar regressões.",
+      },
+    ],
+  },
 };
-const bugFields = {
-  reproduction: "passos_para_reproduzir",
-  actual: "comportamento_atual",
-  expected: "comportamento_esperado",
-};
+const taskFields = Object.values(taskTemplates).flatMap(template => template.fields);
+const taskTemplate = mode => Object.hasOwn(taskTemplates, mode) ? taskTemplates[mode] : taskTemplates.editar;
 const projectFieldLabels = {
   stack: "Stack",
   convencoes: "Convenções",
   comandos_de_teste: "Comandos de teste",
 };
 
-function parseSections(prompt, names = sectionNames) {
+function sectionTitle(title) {
+  return title.trim().toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+}
+
+function parseSections(prompt, fields) {
+  const names = { ...sectionNames };
+  for (const { key, label, aliases = [] } of fields) {
+    for (const title of [label, ...aliases]) names[sectionTitle(title)] = key;
+  }
   const sections = { objetivo: [] };
   let active = "objetivo";
   let fence = null;
@@ -47,7 +100,7 @@ function parseSections(prompt, names = sectionNames) {
       continue;
     }
     const header = line.match(/^(?:#{1,6} +)?([\p{L} ]+):[ \t]*(.*)$/u);
-    const title = header?.[1].trim().toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+    const title = header && sectionTitle(header[1]);
     if (title && Object.hasOwn(names, title)) {
       active = names[title];
       sections[active] ??= [];
@@ -64,16 +117,13 @@ function combine(...values) {
 }
 
 function convertPrompt(input) {
-  const isBug = input.mode === "corrigir";
-  const sections = parseSections(input.prompt.trim(), isBug ? { ...sectionNames, ...bugSectionNames } : sectionNames);
+  const template = taskTemplate(input.mode);
+  const sections = parseSections(input.prompt.trim(), template.fields);
   if (!sections.objetivo) return null;
-  const tasks = { criar: "criar_app", editar: "editar_app", corrigir: "corrigir_bug" };
-  const result = { tarefa: tasks[input.mode] ?? tasks.editar, objetivo: sections.objetivo };
-  if (isBug) {
-    for (const [id, key] of Object.entries(bugFields)) {
-      const value = combine(sections[key], input[id]);
-      if (value) result[key] = value;
-    }
+  const result = { tarefa: template.task, objetivo: sections.objetivo };
+  for (const { id, key } of template.fields) {
+    const value = combine(sections[key], input[id]);
+    if (value) result[key] = value;
   }
   const optional = {
     contexto: combine(sections.contexto, input.context),
@@ -136,9 +186,7 @@ function shortenText(text, field, cuts) {
 
 const fieldLabels = {
   objetivo: "Objetivo",
-  passos_para_reproduzir: "Passos para reproduzir",
-  comportamento_atual: "Comportamento atual",
-  comportamento_esperado: "Comportamento esperado",
+  ...Object.fromEntries(taskFields.map(({ key, label }) => [key, label])),
   contexto: "Contexto",
   requisitos: "Requisitos",
   restricoes: "Restrições",
@@ -150,14 +198,15 @@ function shortenPrompt(prompt) {
   const cuts = [];
   const revised = { ...prompt };
   for (const [key, label] of Object.entries(fieldLabels)) {
-    if (prompt[key]) revised[key] = shortenText(prompt[key], label, cuts);
+    // Regression instructions can contain shell commands without quotes or fences.
+    if (prompt[key] && key !== "verificacao_de_regressao") revised[key] = shortenText(prompt[key], label, cuts);
   }
   return { revised, cuts };
 }
 
 function originalText(input) {
   const extras = [
-    ...(input.mode === "corrigir" ? Object.entries(bugFields) : []),
+    ...taskTemplate(input.mode).fields.map(({ id, key }) => [id, key]),
     ["context", "contexto"], ["requirements", "requisitos"], ["constraints", "restricoes"],
     ["acceptance", "criterios_de_aceite"], ["delivery", "entrega"],
   ];

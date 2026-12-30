@@ -2,7 +2,7 @@
 
 const byId = id => document.getElementById(id);
 const fields = ["prompt", "context", "requirements", "constraints", "acceptance", "delivery"];
-const allFields = [...fields, ...Object.keys(bugFields)];
+const allFields = [...fields, ...taskFields.map(({ id }) => id)];
 const draftKey = "oficina-prompts-v1";
 const output = byId("result");
 const preview = byId("highlight");
@@ -42,7 +42,8 @@ function restore() {
     if (!draft) return;
     selectRadio("mode", draft.mode);
     for (const id of allFields) byId(id).value = typeof draft[id] === "string" ? draft[id] : "";
-    byId("details").open = fields.slice(1).some(id => byId(id).value && (id !== "acceptance" || draft.mode !== "corrigir"));
+    const guided = taskTemplate(draft.mode).fields.length > 0;
+    byId("details").open = fields.slice(1).some(id => byId(id).value && (id !== "acceptance" || !guided));
     selectRadio("profile", draft.profile);
     compact.checked = draft.compact === true;
     shorten.checked = draft.shorten !== false;
@@ -54,14 +55,16 @@ function restore() {
 }
 
 function updateTaskForm() {
-  const isBug = selected("mode") === "corrigir";
-  byId("bug-fields").hidden = !isBug;
-  document.querySelector('label[for="prompt"]').textContent = isBug ? "Qual bug a IA deve corrigir?" : "O que você quer que a IA faça?";
-  byId("prompt").placeholder = isBug
-    ? "Ex.: Corrija o erro que acontece ao limpar a busca por produtos."
-    : "Ex.: Adicione busca por nome à lista de produtos. Preserve os filtros existentes.";
-  byId("acceptance-optional").hidden = isBug;
-  if (isBug) byId("bug-acceptance").append(byId("acceptance-field"));
+  const mode = selected("mode");
+  const template = taskTemplate(mode);
+  const guided = template.fields.length > 0;
+  for (const group of document.querySelectorAll("[data-task-fields]")) {
+    group.hidden = group.dataset.taskFields !== mode;
+  }
+  document.querySelector('label[for="prompt"]').textContent = template.label ?? "O que você quer que a IA faça?";
+  byId("prompt").placeholder = template.placeholder ?? "Ex.: Adicione busca por nome à lista de produtos. Preserve os filtros existentes.";
+  byId("acceptance-optional").hidden = guided;
+  if (guided) byId("task-acceptance").append(byId("acceptance-field"));
   else document.querySelector('label[for="delivery"]').before(byId("acceptance-field"));
 }
 
@@ -197,11 +200,29 @@ const examples = {
     acceptance: "Com uma categoria selecionada, limpar a busca preserva a categoria e restaura seus resultados. Sem categoria, a busca continua funcionando.",
     delivery: "Resuma a correção e informe como foi verificada.",
   },
+  funcionalidade: {
+    prompt: "Por favor, adicione favoritos à lista de produtos.",
+    audience: "Pessoas que navegam pelo catálogo e querem reencontrar produtos sem repetir a busca.",
+    flow: "A pessoa marca um produto na lista e o vê na aba Favoritos. Ao desmarcar, ele sai da aba. A aba vazia mostra uma mensagem.",
+    "feature-scope": "Inclua a marcação na lista e a aba Favoritos. Não sincronize entre dispositivos nesta entrega.",
+    context: "O catálogo e os filtros de categoria já existem.",
+    constraints: "Mantenha os filtros atuais e guarde os favoritos no navegador.",
+    acceptance: "Favoritos persistem ao recarregar. Remover o último item exibe a mensagem de lista vazia.",
+  },
+  refatorar: {
+    prompt: "Extraia a ordenação da lista de produtos para uma função reutilizável.",
+    "refactor-scope": "Altere src/catalog/list.js e extraia a ordenação para src/catalog/sort.js.",
+    behavior: "Preserve a ordem pelo menor preço, o desempate pelo nome e a paginação de 20 itens. Não mude a API pública.",
+    regression: "Execute npm test. Cubra lista vazia, preços iguais e navegação para a segunda página.",
+    context: "A lista e a busca hoje duplicam o comparador de produtos.",
+    acceptance: "A lista e a busca retornam a mesma ordem para as entradas dos testes existentes.",
+  },
 };
 
 byId("example").addEventListener("click", () => {
-  const example = examples[selected("mode")];
-  const exampleFields = selected("mode") === "corrigir" ? allFields : fields;
+  const mode = selected("mode");
+  const example = examples[mode];
+  const exampleFields = [...fields, ...taskTemplate(mode).fields.map(({ id }) => id)];
   for (const id of exampleFields) byId(id).value = example[id] ?? "";
   byId("details").open = true;
   generate();

@@ -32,6 +32,8 @@
           <label><input type="radio" name="mode" value="criar"> Criar app</label>
           <label><input type="radio" name="mode" value="editar" checked> Editar app</label>
           <label><input type="radio" name="mode" value="corrigir"> Corrigir bug</label>
+          <label><input type="radio" name="mode" value="funcionalidade"> Criar funcionalidade</label>
+          <label><input type="radio" name="mode" value="refatorar"> Refatorar</label>
         </div>
       </fieldset>
       <fieldset>
@@ -74,15 +76,31 @@
         <div class="panel-content">
           <label for="prompt">O que você quer que a IA faça?</label>
           <textarea id="prompt" rows="8" placeholder="Ex.: Adicione busca por nome à lista de produtos. Preserve os filtros existentes."></textarea>
-          <div id="bug-fields" class="extra" hidden>
+          <div class="extra" data-task-fields="corrigir" hidden>
             <label for="reproduction">Passos para reproduzir</label>
             <textarea id="reproduction" rows="2" placeholder="Onde começar e o que fazer para observar o bug"></textarea>
             <label for="actual">Comportamento atual</label>
             <textarea id="actual" rows="2" placeholder="O que acontece hoje, incluindo a mensagem de erro se houver"></textarea>
             <label for="expected">Comportamento esperado</label>
             <textarea id="expected" rows="2" placeholder="O que deveria acontecer nas mesmas condições"></textarea>
-            <div id="bug-acceptance"></div>
           </div>
+          <div class="extra" data-task-fields="funcionalidade" hidden>
+            <label for="audience">Público e necessidade</label>
+            <textarea id="audience" rows="2" placeholder="Quem vai usar e qual problema a funcionalidade resolve"></textarea>
+            <label for="flow">Fluxo esperado</label>
+            <textarea id="flow" rows="2" placeholder="O que a pessoa faz, como o app responde e o que acontece em caso de erro"></textarea>
+            <label for="feature-scope">Escopo da funcionalidade</label>
+            <textarea id="feature-scope" rows="2" placeholder="O que faz parte desta entrega e o que fica para depois"></textarea>
+          </div>
+          <div class="extra" data-task-fields="refatorar" hidden>
+            <label for="refactor-scope">Escopo da refatoração</label>
+            <textarea id="refactor-scope" rows="2" placeholder="Quais arquivos, módulos ou responsabilidades podem mudar"></textarea>
+            <label for="behavior">Comportamento a preservar</label>
+            <textarea id="behavior" rows="2" placeholder="Resultados, interfaces e regras que precisam continuar iguais"></textarea>
+            <label for="regression">Verificação de regressão</label>
+            <textarea id="regression" rows="2" placeholder="Testes, comandos ou cenários que confirmam o mesmo comportamento"></textarea>
+          </div>
+          <div id="task-acceptance"></div>
           <details id="details">
             <summary>Adicionar contexto e requisitos</summary>
             <div class="extra">

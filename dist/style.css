@@ -60,7 +60,7 @@ details { margin-top: 14px; }
 summary { cursor: pointer; color: var(--accent); font-weight: 650; font-size: .875rem; width: fit-content; }
 .extra { display: grid; padding-top: 13px; }
 .extra textarea { margin-bottom: 12px; }
-#bug-fields[hidden] { display: none; }
+[data-task-fields][hidden] { display: none; }
 #copy-review, #project-dialog, #project-export-dialog {
   width: min(480px, calc(100% - 32px));
   padding: 22px;

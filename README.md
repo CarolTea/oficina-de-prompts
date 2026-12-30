@@ -14,10 +14,10 @@ Abra [http://127.0.0.1:8000](http://127.0.0.1:8000). A pasta `dist/` pode ser se
 
 ## Usar o app
 
-1. Escolha **Criar app**, **Editar app** ou **Corrigir bug**. Para um bug, informe como reproduzi-lo, o comportamento atual, o esperado e os critérios de aceite.
+1. Escolha o tipo de tarefa. **Criar funcionalidade** orienta o preenchimento de público, necessidade, fluxo e escopo. **Refatorar** pede escopo, comportamento a preservar e verificação de regressão. Para **Corrigir bug**, informe como reproduzi-lo e os comportamentos atual e esperado.
 2. Ative **Enxugar texto**, gere o JSON e confira as alterações em **Revisar cortes**. O app aplica regras locais para reduzir expressões redundantes em português.
 3. Compare as estimativas do pedido original, do JSON sem cortes e do JSON atual. O percentual usa o JSON sem cortes como base. Você pode editar, copiar, baixar ou compactar o JSON.
-4. Antes de copiar, confira os avisos sobre campos ausentes e mudanças em caminhos, números, limites ou negações. A revisão usa regras locais e permite copiar depois de conferir os avisos.
+4. Antes de copiar, confira os avisos sobre campos ausentes, mudanças no escopo da funcionalidade ou no comportamento a preservar, e mudanças em caminhos, números, limites ou negações. A revisão usa regras locais e permite copiar depois de conferir os avisos.
 
 Para reutilizar informações do time, abra **Novo perfil**, salve a stack, as convenções e os comandos de teste, e marque os campos que quer incluir antes de gerar o JSON. Cada perfil guarda sua própria seleção neste navegador. Os comandos entram como texto no bloco `projeto` e são preservados no modo enxuto.
 
