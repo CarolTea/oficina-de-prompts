@@ -14,9 +14,10 @@ Abra [http://127.0.0.1:8000](http://127.0.0.1:8000). A pasta `dist/` pode ser se
 
 ## Usar o app
 
-1. Escolha **Criar app** ou **Editar app**, escreva o pedido e complete os campos de contexto e requisitos que fizerem sentido.
+1. Escolha **Criar app**, **Editar app** ou **Corrigir bug**. Para um bug, informe como reproduzi-lo, o comportamento atual, o esperado e os critérios de aceite.
 2. Ative **Enxugar texto**, gere o JSON e confira as alterações em **Revisar cortes**. O app aplica regras locais para reduzir expressões redundantes em português.
 3. Compare as estimativas do pedido original, do JSON sem cortes e do JSON atual. O percentual usa o JSON sem cortes como base. Você pode editar, copiar, baixar ou compactar o JSON.
+4. Antes de copiar, confira os avisos sobre campos ausentes e mudanças em caminhos, números, limites ou negações. A revisão usa regras locais e permite copiar depois de conferir os avisos.
 
 A contagem OpenAI usa `o200k_base` no navegador. A contagem Claude usa uma heurística por palavras e símbolos. Ambas medem o texto exibido, sem o contexto adicional de uma conversa ou integração.
 
@@ -25,6 +26,7 @@ A contagem OpenAI usa `o200k_base` no navegador. A contagem Claude usa uma heur�
 - `dist/index.html` e `dist/style.css` contêm a interface.
 - `dist/converter.js` contém as regras de conversão e os cortes.
 - `dist/app.js` gerencia o editor, o rascunho e a exportação.
+- `dist/review.js` verifica os campos e compara trechos sensíveis com o JSON sem cortes.
 - `dist/comparison.js` e `dist/token-worker.js` calculam e exibem a comparação.
 
 ## Licença

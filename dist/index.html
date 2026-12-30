@@ -7,6 +7,7 @@
   <title>Oficina de Prompts</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="converter.js"></script>
+  <script defer src="review.js"></script>
   <script defer src="app.js"></script>
   <script defer src="comparison.js"></script>
 </head>
@@ -28,6 +29,7 @@
         <div class="segments">
           <label><input type="radio" name="mode" value="criar"> Criar app</label>
           <label><input type="radio" name="mode" value="editar" checked> Editar app</label>
+          <label><input type="radio" name="mode" value="corrigir"> Corrigir bug</label>
         </div>
       </fieldset>
       <fieldset>
@@ -48,6 +50,15 @@
         <div class="panel-content">
           <label for="prompt">O que você quer que a IA faça?</label>
           <textarea id="prompt" rows="8" placeholder="Ex.: Adicione busca por nome à lista de produtos. Preserve os filtros existentes."></textarea>
+          <div id="bug-fields" class="extra" hidden>
+            <label for="reproduction">Passos para reproduzir</label>
+            <textarea id="reproduction" rows="2" placeholder="Onde começar e o que fazer para observar o bug"></textarea>
+            <label for="actual">Comportamento atual</label>
+            <textarea id="actual" rows="2" placeholder="O que acontece hoje, incluindo a mensagem de erro se houver"></textarea>
+            <label for="expected">Comportamento esperado</label>
+            <textarea id="expected" rows="2" placeholder="O que deveria acontecer nas mesmas condições"></textarea>
+            <div id="bug-acceptance"></div>
+          </div>
           <details id="details">
             <summary>Adicionar contexto e requisitos</summary>
             <div class="extra">
@@ -57,8 +68,10 @@
               <textarea id="requirements" rows="2" placeholder="Comportamentos que o app precisa ter, um por linha"></textarea>
               <label for="constraints">Restrições <span>opcional</span></label>
               <textarea id="constraints" rows="2" placeholder="O que preservar ou evitar, um por linha"></textarea>
-              <label for="acceptance">Critérios de aceite <span>opcional</span></label>
-              <textarea id="acceptance" rows="2" placeholder="Como conferir se a tarefa ficou pronta, um por linha"></textarea>
+              <div id="acceptance-field">
+                <label for="acceptance">Critérios de aceite <span id="acceptance-optional">opcional</span></label>
+                <textarea id="acceptance" rows="2" placeholder="Como conferir se a tarefa ficou pronta, um por linha"></textarea>
+              </div>
               <label for="delivery">Formato da entrega <span>opcional</span></label>
               <textarea id="delivery" rows="2" placeholder="Ex.: Liste os arquivos alterados e os testes executados."></textarea>
             </div>
@@ -68,7 +81,7 @@
           <label class="switch"><input type="checkbox" id="shorten" checked> Enxugar texto</label>
           <div class="export">
             <button id="clear" type="button" class="plain muted">Limpar</button>
-          <button id="generate" type="button" class="primary"><span aria-hidden="true">✦</span> Gerar JSON</button>
+            <button id="generate" type="button" class="primary"><span aria-hidden="true">✦</span> Gerar JSON</button>
           </div>
         </div>
       </section>
@@ -120,5 +133,14 @@
     </section>
     <footer>Conversão no navegador, sem envio de prompts a modelos. O rascunho fica salvo neste navegador.</footer>
   </main>
+  <dialog id="copy-review" aria-labelledby="copy-review-title" aria-describedby="copy-review-description">
+    <h2 id="copy-review-title">Revisar antes de copiar</h2>
+    <p id="copy-review-description">Confira estes pontos no JSON. Você pode editar o texto ou copiar depois de revisar os avisos.</p>
+    <ul id="copy-review-issues"></ul>
+    <form method="dialog" class="review-actions">
+      <button type="submit" id="review-edit" class="secondary" autofocus>Voltar ao JSON</button>
+      <button type="button" id="review-copy" class="primary">Copiar mesmo assim</button>
+    </form>
+  </dialog>
 </body>
 </html>

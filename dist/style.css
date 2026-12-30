@@ -50,6 +50,21 @@ details { margin-top: 14px; }
 summary { cursor: pointer; color: var(--accent); font-weight: 650; font-size: .875rem; width: fit-content; }
 .extra { display: grid; padding-top: 13px; }
 .extra textarea { margin-bottom: 12px; }
+#bug-fields[hidden] { display: none; }
+#copy-review {
+  width: min(480px, calc(100% - 32px));
+  padding: 22px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 14px 48px #211a3040;
+}
+#copy-review::backdrop { background: #211a3066; }
+#copy-review-description { color: var(--muted); line-height: 1.5; margin: 9px 0 12px; }
+#copy-review-issues { max-height: min(260px, 40vh); overflow: auto; margin: 0; padding-left: 22px; }
+#copy-review-issues li { margin: 6px 0; overflow-wrap: anywhere; }
+.review-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 17px; }
 .plain, .secondary, .primary { border: 1px solid transparent; padding: 8px 11px; border-radius: 9px; background: transparent; color: var(--accent); font-weight: 700; font-size: .875rem; }
 .plain:hover:not(:disabled), .secondary:hover:not(:disabled) { background: var(--soft); }
 .muted { color: var(--muted); }

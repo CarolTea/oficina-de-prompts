@@ -2,6 +2,7 @@
 
 const byId = id => document.getElementById(id);
 const fields = ["prompt", "context", "requirements", "constraints", "acceptance", "delivery"];
+const allFields = [...fields, ...Object.keys(bugFields)];
 const draftKey = "oficina-prompts-v1";
 const output = byId("result");
 const preview = byId("highlight");
@@ -14,7 +15,7 @@ const openaiSource = ["OpenAI", "https://developers.openai.com/api/docs/guides/r
 const claudeSource = ["Anthropic", "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"];
 
 function readInput() {
-  return { mode: selected("mode"), ...Object.fromEntries(fields.map(id => [id, byId(id).value])) };
+  return { mode: selected("mode"), ...Object.fromEntries(allFields.map(id => [id, byId(id).value])) };
 }
 
 function save() {
@@ -38,9 +39,9 @@ function restore() {
   try {
     const draft = JSON.parse(localStorage.getItem(draftKey));
     if (!draft) return;
-    for (const id of fields) byId(id).value = typeof draft[id] === "string" ? draft[id] : "";
-    byId("details").open = fields.slice(1).some(id => byId(id).value);
     selectRadio("mode", draft.mode);
+    for (const id of allFields) byId(id).value = typeof draft[id] === "string" ? draft[id] : "";
+    byId("details").open = fields.slice(1).some(id => byId(id).value && (id !== "acceptance" || draft.mode !== "corrigir"));
     selectRadio("profile", draft.profile);
     compact.checked = draft.compact === true;
     shorten.checked = draft.shorten !== false;
@@ -49,6 +50,18 @@ function restore() {
   } catch {
     // A missing or unreadable draft does not prevent a new one.
   }
+}
+
+function updateTaskForm() {
+  const isBug = selected("mode") === "corrigir";
+  byId("bug-fields").hidden = !isBug;
+  document.querySelector('label[for="prompt"]').textContent = isBug ? "Qual bug a IA deve corrigir?" : "O que você quer que a IA faça?";
+  byId("prompt").placeholder = isBug
+    ? "Ex.: Corrija o erro que acontece ao limpar a busca por produtos."
+    : "Ex.: Adicione busca por nome à lista de produtos. Preserve os filtros existentes.";
+  byId("acceptance-optional").hidden = isBug;
+  if (isBug) byId("bug-acceptance").append(byId("acceptance-field"));
+  else document.querySelector('label[for="delivery"]').before(byId("acceptance-field"));
 }
 
 const guides = {
@@ -173,17 +186,28 @@ const examples = {
     acceptance: "Ao apagar a busca, a lista volta a mostrar os produtos da categoria selecionada.",
     delivery: "Resuma a mudança e os testes executados.",
   },
+  corrigir: {
+    prompt: "Corrija o erro que limpa o filtro de categoria ao apagar a busca por produtos.",
+    reproduction: "Abra a lista de produtos, selecione uma categoria, busque por um nome e apague o texto da busca.",
+    actual: "Ao limpar a busca, a categoria também é desmarcada e a lista volta a mostrar todos os produtos.",
+    expected: "A categoria continua selecionada e a lista volta a mostrar todos os produtos dessa categoria.",
+    context: "A busca e o filtro de categoria compartilham a mesma lista de produtos.",
+    constraints: "Não altere a rota /api/products nem a paginação de 20 itens por página.",
+    acceptance: "Com uma categoria selecionada, limpar a busca preserva a categoria e restaura seus resultados. Sem categoria, a busca continua funcionando.",
+    delivery: "Resuma a correção e informe como foi verificada.",
+  },
 };
 
 byId("example").addEventListener("click", () => {
   const example = examples[selected("mode")];
-  for (const id of fields) byId(id).value = example[id];
+  const exampleFields = selected("mode") === "corrigir" ? allFields : fields;
+  for (const id of exampleFields) byId(id).value = example[id] ?? "";
   byId("details").open = true;
   generate();
 });
 
 byId("clear").addEventListener("click", () => {
-  for (const id of fields) byId(id).value = "";
+  for (const id of allFields) byId(id).value = "";
   output.value = "";
   lastGeneration = null;
   byId("details").open = false;
@@ -198,7 +222,7 @@ shorten.addEventListener("change", () => {
   save();
   if (output.value) message("Gere o JSON novamente para aplicar essa opção.");
 });
-for (const id of fields) {
+for (const id of allFields) {
   byId(id).addEventListener("input", save);
   byId(id).addEventListener("keydown", event => {
     if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
@@ -209,7 +233,8 @@ for (const id of fields) {
 }
 for (const radio of document.querySelectorAll(".segments input")) {
   radio.addEventListener("change", () => {
-    updateGuide();
+    if (radio.name === "mode") updateTaskForm();
+    else updateGuide();
     save();
     if (radio.name === "mode" && output.value) message("Gere o JSON novamente para aplicar o tipo de tarefa.");
   });
@@ -234,15 +259,46 @@ compact.addEventListener("change", () => {
   save();
 });
 
-byId("copy").addEventListener("click", async () => {
+async function copyJson(successMessage) {
   try {
     await navigator.clipboard.writeText(output.value);
-    message("JSON copiado.");
+    message(successMessage);
   } catch {
     output.focus();
     output.select();
     message("JSON selecionado. Use Ctrl+C ou ⌘C para copiar.");
   }
+}
+
+const copyReview = byId("copy-review");
+byId("copy").addEventListener("click", () => {
+  const value = validObject();
+  if (!value) return;
+  const input = readInput();
+  const baseline = lastGeneration?.full;
+  const stale = Boolean(baseline) && JSON.stringify(convertPrompt(input)) !== JSON.stringify(baseline);
+  const issues = reviewPrompt(value, baseline, { mode: input.mode, stale });
+  if (!issues.length) {
+    copyJson("Verificação concluída. JSON copiado.");
+    return;
+  }
+
+  byId("copy-review-issues").replaceChildren(...issues.map(issue => {
+    const item = document.createElement("li");
+    item.textContent = issue;
+    return item;
+  }));
+  copyReview.showModal();
+});
+
+byId("review-edit").addEventListener("click", event => {
+  event.preventDefault();
+  copyReview.close();
+  output.focus();
+});
+byId("review-copy").addEventListener("click", () => {
+  copyReview.close();
+  if (validObject()) copyJson("JSON copiado após revisão dos avisos.");
 });
 
 byId("download").addEventListener("click", () => {
@@ -256,5 +312,6 @@ byId("download").addEventListener("click", () => {
 });
 
 restore();
+updateTaskForm();
 updateGuide();
 updateOutput();

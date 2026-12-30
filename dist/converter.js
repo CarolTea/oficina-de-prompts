@@ -10,7 +10,20 @@ const sectionNames = {
   entrega: "entrega",
 };
 
-function parseSections(prompt) {
+const bugSectionNames = {
+  "passos para reproduzir": "passos_para_reproduzir",
+  "passos de reproducao": "passos_para_reproduzir",
+  reproducao: "passos_para_reproduzir",
+  "comportamento atual": "comportamento_atual",
+  "comportamento esperado": "comportamento_esperado",
+};
+const bugFields = {
+  reproduction: "passos_para_reproduzir",
+  actual: "comportamento_atual",
+  expected: "comportamento_esperado",
+};
+
+function parseSections(prompt, names = sectionNames) {
   const sections = { objetivo: [] };
   let active = "objetivo";
   let fence = null;
@@ -30,8 +43,8 @@ function parseSections(prompt) {
     }
     const header = line.match(/^(?:#{1,6} +)?([\p{L} ]+):[ \t]*(.*)$/u);
     const title = header?.[1].trim().toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
-    if (title && Object.hasOwn(sectionNames, title)) {
-      active = sectionNames[title];
+    if (title && Object.hasOwn(names, title)) {
+      active = names[title];
       sections[active] ??= [];
       if (header[2]) sections[active].push(header[2]);
     } else {
@@ -46,9 +59,17 @@ function combine(...values) {
 }
 
 function convertPrompt(input) {
-  const sections = parseSections(input.prompt.trim());
+  const isBug = input.mode === "corrigir";
+  const sections = parseSections(input.prompt.trim(), isBug ? { ...sectionNames, ...bugSectionNames } : sectionNames);
   if (!sections.objetivo) return null;
-  const result = { tarefa: input.mode === "criar" ? "criar_app" : "editar_app", objetivo: sections.objetivo };
+  const tasks = { criar: "criar_app", editar: "editar_app", corrigir: "corrigir_bug" };
+  const result = { tarefa: tasks[input.mode] ?? tasks.editar, objetivo: sections.objetivo };
+  if (isBug) {
+    for (const [id, key] of Object.entries(bugFields)) {
+      const value = combine(sections[key], input[id]);
+      if (value) result[key] = value;
+    }
+  }
   const optional = {
     contexto: combine(sections.contexto, input.context),
     requisitos: combine(sections.requisitos, input.requirements),
@@ -109,6 +130,9 @@ function shortenText(text, field, cuts) {
 
 const fieldLabels = {
   objetivo: "Objetivo",
+  passos_para_reproduzir: "Passos para reproduzir",
+  comportamento_atual: "Comportamento atual",
+  comportamento_esperado: "Comportamento esperado",
   contexto: "Contexto",
   requisitos: "Requisitos",
   restricoes: "Restrições",
@@ -127,6 +151,7 @@ function shortenPrompt(prompt) {
 
 function originalText(input) {
   const extras = [
+    ...(input.mode === "corrigir" ? Object.entries(bugFields) : []),
     ["context", "contexto"], ["requirements", "requisitos"], ["constraints", "restricoes"],
     ["acceptance", "criterios_de_aceite"], ["delivery", "entrega"],
   ];
