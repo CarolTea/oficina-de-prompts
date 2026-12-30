@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Transforme pedidos de criação e edição de apps em prompts JSON claros e concisos.">
+  <title>Oficina de Prompts</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="converter.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="comparison.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="shell top-inner">
+      <a class="brand" href="./"><span class="mark" aria-hidden="true">{ }</span> Oficina de Prompts</a>
+      <a class="top-link" href="#praticas">Boas práticas</a>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="intro">
+      <h1>Do pedido ao <em>prompt JSON.</em></h1>
+      <p>Organize instruções para criar e editar apps com IA.<br class="desktop"> Preserve os detalhes que importam e copie só o que precisa.</p>
+    </section>
+    <div class="settings">
+      <fieldset>
+        <legend>Tipo de tarefa</legend>
+        <div class="segments">
+          <label><input type="radio" name="mode" value="criar"> Criar app</label>
+          <label><input type="radio" name="mode" value="editar" checked> Editar app</label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Orientações para</legend>
+        <div class="segments">
+          <label><input type="radio" name="profile" value="universal" checked> Universal</label>
+          <label><input type="radio" name="profile" value="openai"> OpenAI</label>
+          <label><input type="radio" name="profile" value="claude"> Claude</label>
+        </div>
+      </fieldset>
+    </div>
+    <div class="workspace">
+      <section class="panel source" aria-labelledby="input-title">
+        <div class="panel-head">
+          <div class="panel-title"><span class="panel-icon" aria-hidden="true">✎</span><h2 id="input-title">Seu pedido</h2></div>
+          <button id="example" type="button" class="plain">Usar exemplo</button>
+        </div>
+        <div class="panel-content">
+          <label for="prompt">O que você quer que a IA faça?</label>
+          <textarea id="prompt" rows="8" placeholder="Ex.: Adicione busca por nome à lista de produtos. Preserve os filtros existentes."></textarea>
+          <details id="details">
+            <summary>Adicionar contexto e requisitos</summary>
+            <div class="extra">
+              <label for="context">Contexto <span>opcional</span></label>
+              <textarea id="context" rows="2" placeholder="Stack, arquivos relevantes ou como o app funciona hoje"></textarea>
+              <label for="requirements">Requisitos <span>opcional</span></label>
+              <textarea id="requirements" rows="2" placeholder="Comportamentos que o app precisa ter, um por linha"></textarea>
+              <label for="constraints">Restrições <span>opcional</span></label>
+              <textarea id="constraints" rows="2" placeholder="O que preservar ou evitar, um por linha"></textarea>
+              <label for="acceptance">Critérios de aceite <span>opcional</span></label>
+              <textarea id="acceptance" rows="2" placeholder="Como conferir se a tarefa ficou pronta, um por linha"></textarea>
+              <label for="delivery">Formato da entrega <span>opcional</span></label>
+              <textarea id="delivery" rows="2" placeholder="Ex.: Liste os arquivos alterados e os testes executados."></textarea>
+            </div>
+          </details>
+        </div>
+        <div class="panel-foot source-actions">
+          <label class="switch"><input type="checkbox" id="shorten" checked> Enxugar texto</label>
+          <div class="export">
+            <button id="clear" type="button" class="plain muted">Limpar</button>
+          <button id="generate" type="button" class="primary"><span aria-hidden="true">✦</span> Gerar JSON</button>
+          </div>
+        </div>
+      </section>
+      <section class="panel output" aria-labelledby="output-title">
+        <div class="panel-head">
+          <div class="panel-title"><span class="panel-icon" aria-hidden="true">{ }</span><h2 id="output-title">Prompt JSON</h2></div>
+          <label class="switch"><input type="checkbox" id="compact"> Compactar</label>
+        </div>
+        <div class="editor">
+          <pre id="highlight" aria-hidden="true"></pre>
+          <textarea id="result" aria-label="Prompt JSON editável" spellcheck="false" wrap="off" placeholder="O JSON aparece aqui..."></textarea>
+        </div>
+        <div class="panel-foot output-actions">
+          <span class="metrics" id="metrics">Nenhum JSON gerado</span>
+          <div class="export">
+            <button type="button" id="download" class="plain" disabled>Baixar</button>
+            <button type="button" id="copy" class="secondary" disabled>Copiar JSON</button>
+          </div>
+        </div>
+      </section>
+    </div>
+    <p id="status" role="status" class="status"></p>
+    <section class="panel comparison" aria-labelledby="comparison-title">
+      <div class="panel-head">
+        <div class="panel-title"><span class="panel-icon" aria-hidden="true">≈</span><h2 id="comparison-title">Estimativa de tokens</h2></div>
+      </div>
+      <div class="comparison-content">
+        <p id="comparison-state">Gere um JSON para comparar os tamanhos.</p>
+        <div id="comparison-data" hidden>
+          <table>
+            <thead><tr><th scope="col">Modelo</th><th scope="col">Pedido original</th><th scope="col">JSON sem cortes</th><th scope="col">JSON atual</th></tr></thead>
+            <tbody id="token-rows"></tbody>
+          </table>
+          <p class="token-notes">OpenAI usa o tokenizador <code>o200k_base</code> (GPT-5 e GPT-4o). Claude usa uma aproximação local por palavras e símbolos, que pode divergir por modelo e conteúdo. As contagens cobrem apenas o texto.</p>
+        </div>
+        <details id="cuts" hidden>
+          <summary id="cuts-summary">Revisar cortes</summary>
+          <div id="cuts-list"></div>
+        </details>
+      </div>
+    </section>
+    <section class="practices" id="praticas" aria-labelledby="practice-title">
+      <h2 id="practice-title">Boas práticas</h2>
+      <div class="guide-grid">
+        <article><h3>Descreva o resultado</h3><p>Diga o que criar ou mudar e como verificar o resultado. Inclua só os arquivos e o contexto necessários.</p></article>
+        <article id="profile-guide"></article>
+        <article><h3>Compare o tamanho</h3><p>Enxugar texto corta expressões redundantes. Compactar remove a formatação do JSON. Confira os tokens do texto que você vai copiar.</p></article>
+      </div>
+    </section>
+    <footer>Conversão no navegador, sem envio de prompts a modelos. O rascunho fica salvo neste navegador.</footer>
+  </main>
+</body>
+</html>

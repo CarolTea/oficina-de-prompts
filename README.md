@@ -1,0 +1,32 @@
+# Oficina de Prompts
+
+App web para transformar pedidos de criação e edição de aplicativos em prompts JSON editáveis. A conversão acontece no navegador e o rascunho fica salvo localmente.
+
+## Rodar localmente
+
+Com Python 3 instalado, execute na raiz do repositório:
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
+```
+
+Abra [http://127.0.0.1:8000](http://127.0.0.1:8000). A pasta `dist/` pode ser servida por qualquer hospedagem estática. O app pronto dispensa instalação de dependências e chaves de API.
+
+## Usar o app
+
+1. Escolha **Criar app** ou **Editar app**, escreva o pedido e complete os campos de contexto e requisitos que fizerem sentido.
+2. Ative **Enxugar texto**, gere o JSON e confira as alterações em **Revisar cortes**. O app aplica regras locais para reduzir expressões redundantes em português.
+3. Compare as estimativas do pedido original, do JSON sem cortes e do JSON atual. O percentual usa o JSON sem cortes como base. Você pode editar, copiar, baixar ou compactar o JSON.
+
+A contagem OpenAI usa `o200k_base` no navegador. A contagem Claude usa uma heurística por palavras e símbolos. Ambas medem o texto exibido, sem o contexto adicional de uma conversa ou integração.
+
+## Estrutura
+
+- `dist/index.html` e `dist/style.css` contêm a interface.
+- `dist/converter.js` contém as regras de conversão e os cortes.
+- `dist/app.js` gerencia o editor, o rascunho e a exportação.
+- `dist/comparison.js` e `dist/token-worker.js` calculam e exibem a comparação.
+
+## Licença
+
+O projeto usa a [licença MIT](LICENSE). A distribuição local do [gpt-tokenizer](https://github.com/niieani/gpt-tokenizer) inclui a [licença original](dist/vendor/gpt-tokenizer.LICENSE).
